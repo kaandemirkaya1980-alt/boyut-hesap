@@ -27,7 +27,8 @@
   body::after{right:0;border-left:1px solid #2ee6d088}
   .wrap{max-width:520px;margin:0 auto;padding:20px 28px;position:relative;z-index:1;display:flex;flex-direction:column;text-align:center}
   .wrap>*{order:0}
-  .wrap>.c-prod{order:1}.wrap>.c-meas{order:2}.wrap>#top{order:3}.wrap>.c-price{order:4}
+  .wrap>.c-prod{order:1}.wrap>.c-custom{order:2}.wrap>.c-meas{order:3}.wrap>#top{order:4}.wrap>.c-price{order:5}
+  .mat:last-child{grid-column:1/-1}
   input{text-align:center}
   .total,.pr{justify-content:center}
   h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:34px;letter-spacing:1px;margin:0;color:var(--acc)}
@@ -64,11 +65,19 @@
 <body>
 <div class="wrap">
   <h1>BOYUT REKLAM</h1>
-  <p class="tag">Folyo · Germe branda · Afiş</p>
+  <p class="tag">Folyo · Germe branda · Afiş · Kompozit · Dekota · Polikarbon</p>
 
   <div class="card c-prod">
     <h2>Ürün ve fiyat</h2>
     <div class="mats" id="mats"></div>
+  </div>
+
+  <div class="card c-custom" id="customCard" style="display:none">
+    <h2>Özel fiyat</h2>
+    <div class="grid2">
+      <div class="row"><div class="lbl">Özel fiyat (TL / m²)</div><input id="cprice" type="number" inputmode="decimal" placeholder="0"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn calc" id="cgo" style="width:100%;font-size:22px;padding:15px 6px">ÖZEL HESAPLA</button></div>
+    </div>
   </div>
 
   <div class="card c-meas">
@@ -104,10 +113,19 @@
 
 <script>
 const KEY='boyutreklam_v1';
-const def={sel:0,mats:[{n:'Folyo',p:0},{n:'Germe Branda',p:0},{n:'Afiş',p:0},{n:'Özel fiyat',p:0}]};
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-if(!S||!S.mats)S=JSON.parse(JSON.stringify(def));
+const CUSTOM='Özel fiyat';
+const def={sel:0,mats:['Folyo','Germe Branda','Afiş','Kompozit','Dekota','Polikarbon',CUSTOM].map(n=>({n,p:0}))};
+const S=JSON.parse(JSON.stringify(def));
+try{
+  const old=JSON.parse(localStorage.getItem(KEY));
+  if(old&&old.mats){
+    // Kayıtlı fiyatları isme göre koru; yeni ürünler boş gelir
+    old.mats.forEach(o=>{const m=S.mats.find(x=>x.n===o.n);if(m&&o.n!==CUSTOM)m.p=o.p});
+    const i=S.mats.findIndex(x=>old.mats[old.sel]&&x.n===old.mats[old.sel].n);
+    if(i>=0)S.sel=i;
+  }
+}catch(e){}
+const isCustom=()=>S.mats[S.sel].n===CUSTOM;
 const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -115,8 +133,14 @@ function drawMats(){
   $('mats').innerHTML=S.mats.map((m,i)=>`<button class="mat ${i===S.sel?'on':''}" data-i="${i}"><b>${m.n}</b><span>${m.p?fmt(m.p)+' TL/m²':'Fiyat yazın'}</span></button>`).join('');
   document.querySelectorAll('.mat').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.i;store();drawMats();loadPrice();calc()});
 }
-function loadPrice(){const m=S.mats[S.sel];$('plabel').textContent=m.n+' · m² fiyatı';$('price').value=m.p||''}
-const cur=()=>({w:parseFloat($('w').value)||0,h:parseFloat($('h').value)||0,q:Math.max(1,parseInt($('qty').value)||1),p:parseFloat($('price').value)||0});
+function loadPrice(){
+  const m=S.mats[S.sel],c=isCustom();
+  $('customCard').style.display=c?'':'none';
+  document.querySelector('.c-price').style.display=c?'none':'';
+  $('plabel').textContent=m.n+' · m² fiyatı';
+  if(!c)$('price').value=m.p||'';
+}
+const cur=()=>({w:parseFloat($('w').value)||0,h:parseFloat($('h').value)||0,q:Math.max(1,parseInt($('qty').value)||1),p:parseFloat($(isCustom()?'cprice':'price').value)||0});
 function calc(){
   const {w,h,q,p}=cur(),m2=w*h/10000*q,t=Math.round(m2*p);
   $('total').textContent=fmt(t);
@@ -127,7 +151,8 @@ function calc(){
 $('save').onclick=()=>{S.mats[S.sel].p=parseFloat($('price').value)||0;store();drawMats();$('ok').textContent='✓ Kaydedildi';setTimeout(()=>$('ok').textContent='',2000)};
 $('clear').onclick=()=>{$('w').value='';$('h').value='';$('qty').value=1;calc()};
 $('go').onclick=()=>{calc();$('top').scrollIntoView({behavior:'smooth'})};
-['w','h','qty','price'].forEach(id=>$(id).oninput=calc);
+$('cgo').onclick=()=>{calc();$('top').scrollIntoView({behavior:'smooth'})};
+['w','h','qty','price','cprice'].forEach(id=>$(id).oninput=calc);
 drawMats();loadPrice();calc();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
