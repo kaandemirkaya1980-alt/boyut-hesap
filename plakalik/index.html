@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f19">
+<title>Kişiye Özel Plakalık | Boyut</title>
+<meta name="description" content="İsme ve yazıya özel plakalık tasarla, canlı önizle, WhatsApp'tan sipariş ver.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Pacifico&family=Orbitron:wght@700&family=Bebas+Neue&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1f19;--card:#12281f;--line:#244237;--text:#f2efe6;--mute:#8da89b;--gold:#e8b84b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#14382b 0,var(--bg) 60%) fixed;color:var(--text);font-family:Barlow,system-ui,sans-serif;font-size:16px;padding-bottom:40px}
+header{text-align:center;padding:28px 16px 8px}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;letter-spacing:1px;margin:0;color:var(--gold)}
+header p{color:var(--mute);margin:4px 0 0}
+.wrap{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){.wrap{grid-template-columns:1.1fr 1fr;align-items:start}.stick{position:sticky;top:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;margin:0 0 10px;color:var(--gold)}
+label.f{display:block;margin:14px 0 6px;color:var(--mute);font-size:14px}
+input[type=text],textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#0a1812;color:var(--text);font:inherit;font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:#0a1812;color:var(--text);cursor:pointer;font:inherit}
+.opt.on{border-color:var(--gold);background:#2a2410;color:var(--gold)}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--gold)}
+.preview{display:flex;align-items:center;justify-content:center;padding:26px 10px;border-radius:22px;background:linear-gradient(160deg,#1b2b27,#0a1210);border:1px solid var(--line)}
+svg{width:100%;height:auto;max-width:520px;filter:drop-shadow(0 10px 18px #000a)}
+.price{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px}
+.price b{font-family:'Barlow Condensed',sans-serif;font-size:40px;color:var(--gold)}
+.row{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;padding:2px 0}
+.btn{display:block;width:100%;margin-top:14px;padding:16px;border:0;border-radius:18px;background:#25d366;color:#04210f;font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.5px;cursor:pointer;text-align:center;text-decoration:none}
+.note{color:var(--mute);font-size:13px;text-align:center;margin-top:10px}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#0a1812;color:var(--text);font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>KİŞİYE ÖZEL PLAKALIK</h1>
+  <p>Yazını seç, rengini seç, canlı önizle, sipariş ver.</p>
+</header>
+
+<div class="wrap">
+  <div class="stick">
+    <div class="preview">
+      <svg id="svg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="price"><span>Toplam</span><b id="total">0 ₺</b></div>
+      <div id="lines"></div>
+      <a class="btn" id="order" href="#" target="_blank" rel="noopener">WhatsApp ile Sipariş Ver</a>
+      <div class="note">Sipariş mesajı seçimlerinle otomatik hazırlanır.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tasarım</h2>
+    <label class="f" for="t1">Üst yazı (isim / slogan)</label>
+    <input type="text" id="t1" maxlength="22" value="KAAN">
+    <label class="f" for="t2">Alt yazı (isteğe bağlı)</label>
+    <input type="text" id="t2" maxlength="26" value="Yolun açık olsun">
+
+    <label class="f">Yazı tipi</label>
+    <div class="opts" id="fonts"></div>
+
+    <label class="f">Malzeme</label>
+    <div class="opts" id="mats"></div>
+
+    <label class="f">Plakalık rengi</label>
+    <div class="opts" id="bases"></div>
+
+    <label class="f">Yazı rengi</label>
+    <div class="opts" id="inks"></div>
+
+    <label class="f">Adet (çift = ön + arka)</label>
+    <div class="qty"><button id="m">−</button><b id="q" style="font-size:22px;min-width:24px;text-align:center">2</b><button id="p">+</button></div>
+  </div>
+</div>
+
+<script>
+// ---- Ayarlar: numara ve fiyatları buradan değiştir ----
+const WHATSAPP = "905000000000";          // 90 ile başlayan numara
+const SHIPPING = 0;                        // kargo ücreti
+const MATS = [
+  {id:"pleksi",  name:"Pleksi",       price:350},
+  {id:"krom",    name:"Paslanmaz Krom", price:550},
+  {id:"karbon",  name:"Karbon Görünüm", price:450},
+  {id:"altin",   name:"Altın Kaplama",  price:650}
+];
+const FONTS = [
+  {id:"Barlow Condensed", name:"Klasik"},
+  {id:"Bebas Neue",       name:"Modern"},
+  {id:"Orbitron",         name:"Teknik"},
+  {id:"Pacifico",         name:"El Yazısı"},
+  {id:"Permanent Marker", name:"Grafiti"}
+];
+const BASES = [["Siyah","#15171a"],["Beyaz","#f2f2f2"],["Kırmızı","#b3121a"],["Lacivert","#0f2a5c"],["Gri","#6b7075"]];
+const INKS  = [["Beyaz","#ffffff"],["Altın","#e8b84b"],["Kırmızı","#e5262f"],["Turkuaz","#2ee6d0"],["Siyah","#000000"],["Gümüş","#c9ced3"]];
+const EXTRA_PER_CHAR = 0;                  // istersen harf başı ek ücret
+// -------------------------------------------------------
+
+const S = {t1:"KAAN", t2:"Yolun açık olsun", font:FONTS[0].id, mat:MATS[0].id, base:BASES[0][1], ink:INKS[1][1], qty:2};
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tl = n => n.toLocaleString("tr-TR")+" ₺";
+
+function chips(el, items, key, fn){
+  el.innerHTML="";
+  items.forEach(it=>{
+    const b=document.createElement("button");
+    fn(b,it);
+    b.onclick=()=>{S[key]=it.val??it.id;render()};
+    b._v=it.val??it.id; b._k=key;
+    el.appendChild(b);
+  });
+}
+function mark(){document.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",S[b.dataset.k]===b.dataset.v))}
+
+function build(){
+  chips($("fonts"),FONTS,"font",(b,f)=>{b.className="opt";b.textContent=f.name;b.style.fontFamily=`'${f.id}'`;b.dataset.k="font";b.dataset.v=f.id});
+  chips($("mats"),MATS,"mat",(b,m)=>{b.className="opt";b.textContent=`${m.name} · ${tl(m.price)}`;b.dataset.k="mat";b.dataset.v=m.id});
+  chips($("bases"),BASES.map(([n,c])=>({id:c,name:n})),"base",(b,x)=>{b.className="sw";b.title=x.name;b.style.background=x.id;b.dataset.k="base";b.dataset.v=x.id});
+  chips($("inks"),INKS.map(([n,c])=>({id:c,name:n})),"ink",(b,x)=>{b.className="sw";b.title=x.name;b.style.background=x.id;b.dataset.k="ink";b.dataset.v=x.id});
+}
+
+function render(){
+  mark();
+  const m=MATS.find(x=>x.id===S.mat);
+  const t1=S.t1.trim().toUpperCase(), t2=S.t2.trim();
+  const mat = {
+    krom:"url(#g)", altin:"url(#gold)"
+  }[S.mat];
+  const fill = S.mat==="krom"?"url(#chrome)":S.mat==="altin"?"url(#gold)":S.base;
+  const carbon = S.mat==="karbon"?`<rect x="8" y="8" width="504" height="194" rx="18" fill="url(#cf)"/>`:"";
+  const f=S.font;
+  const big = t1.length>12?44:t1.length>8?54:66;
+  const two = !!t2;
+  document.getElementById("svg").innerHTML=`
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#9aa2aa"/><stop offset=".55" stop-color="#d9dde1"/><stop offset="1" stop-color="#6e757c"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9a6"/><stop offset=".5" stop-color="#c9962b"/><stop offset="1" stop-color="#8a6212"/></linearGradient>
+    <pattern id="cf" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${S.base}"/><path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#ffffff" fill-opacity=".09"/></pattern>
+  </defs>
+  <rect x="2" y="2" width="516" height="206" rx="24" fill="${fill}" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+  ${carbon}
+  <rect x="14" y="14" width="492" height="182" rx="16" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="34" y="60" width="452" height="92" rx="8" fill="#f7f7f2" stroke="#222" stroke-width="2"/>
+  <rect x="34" y="60" width="34" height="92" rx="8" fill="#0b3d91"/>
+  <text x="51" y="118" fill="#fff" font-size="22" font-family="Barlow" font-weight="700" text-anchor="middle">TR</text>
+  <text x="277" y="118" fill="#111" font-size="52" font-family="Barlow Condensed" font-weight="800" text-anchor="middle" letter-spacing="3">34 ABC 123</text>
+  <text x="260" y="${two?47:50}" fill="${S.ink}" font-size="${big>54?30:26}" font-family="'${f}'" text-anchor="middle" stroke="#0006" stroke-width=".6" textLength="${Math.min(400,t1.length*(big>54?22:18))}" lengthAdjust="spacingAndGlyphs">${esc(t1)}</text>
+  ${two?`<text x="260" y="182" fill="${S.ink}" font-size="20" font-family="'${f}'" text-anchor="middle" stroke="#0006" stroke-width=".4">${esc(t2)}</text>`:""}
+  `;
+  const unit=m.price+(t1.length+t2.length)*EXTRA_PER_CHAR;
+  const total=unit*S.qty+SHIPPING;
+  $("q").textContent=S.qty;
+  $("lines").innerHTML=
+    `<div class="row"><span>${m.name} × ${S.qty}</span><span>${tl(unit*S.qty)}</span></div>`+
+    `<div class="row"><span>Kargo</span><span>${SHIPPING?tl(SHIPPING):"Ücretsiz"}</span></div>`;
+  $("total").textContent=tl(total);
+  const nm=a=>(a.find(x=>x[1]===S.base)||[])[0], ik=(INKS.find(x=>x[1]===S.ink)||[])[0];
+  const msg=`Merhaba, kişiye özel plakalık sipariş vermek istiyorum.\n`+
+    `Üst yazı: ${t1||"-"}\nAlt yazı: ${t2||"-"}\nYazı tipi: ${FONTS.find(x=>x.id===S.font).name}\n`+
+    `Malzeme: ${m.name}\nRenk: ${nm(BASES)||"-"}\nYazı rengi: ${ik||"-"}\nAdet: ${S.qty}\nToplam: ${tl(total)}`;
+  $("order").href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+
+$("t1").oninput=e=>{S.t1=e.target.value;render()};
+$("t2").oninput=e=>{S.t2=e.target.value;render()};
+$("m").onclick=()=>{S.qty=Math.max(1,S.qty-1);render()};
+$("p").onclick=()=>{S.qty=Math.min(20,S.qty+1);render()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=b.dataset.v;render()}});
+build();
+if(document.fonts)document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>
